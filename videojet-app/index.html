@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#0f172a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Videojet 1580 — Mantenimiento</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f172a; --bg2: #1e293b; --bg3: #334155;
+    --border: #334155; --border2: #475569;
+    --text: #f1f5f9; --text2: #94a3b8; --text3: #64748b;
+    --blue: #3b82f6; --blue2: #1d4ed8; --blue-bg: #1e3a5f;
+    --green: #22c55e; --green-bg: #14532d;
+    --amber: #f59e0b; --amber-bg: #451a03;
+    --red: #ef4444; --red-bg: #450a0a;
+    --teal: #14b8a6; --teal-bg: #042f2e;
+    --purple: #a855f7; --purple-bg: #2e1065;
+    --radius: 10px; --radius-lg: 16px;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  
+  /* NAV */
+  #app-header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex; align-items: center; height: 56px; gap: 12px;
+  }
+  #app-header h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; flex: 1; }
+  #app-header span { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+  .sync-btn {
+    background: none; border: 1px solid var(--border2); color: var(--text2);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    font-family: var(--font); display: flex; align-items: center; gap: 5px;
+  }
+  .sync-btn:active { opacity: 0.7; }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+  .sync-dot.ok { background: var(--green); }
+
+  /* BOTTOM NAV */
+  #bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-top: 1px solid var(--border);
+    display: flex; padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 8px 4px; gap: 3px; cursor: pointer;
+    border: none; background: none; color: var(--text3);
+    font-family: var(--font); font-size: 10px; transition: color .15s;
+  }
+  .nav-item.active { color: var(--blue); }
+  .nav-icon { font-size: 20px; }
+
+  /* MAIN */
+  #main { padding: 16px 16px 80px; max-width: 600px; margin: 0 auto; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px;
+  }
+  .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .card-title { font-size: 14px; font-weight: 500; }
+  .card-subtitle { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.8px;
+    color: var(--text3); text-transform: uppercase; margin: 20px 0 8px;
+    font-family: var(--mono);
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+  input, select, textarea {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius); color: var(--text); font-family: var(--font);
+    font-size: 14px; padding: 10px 12px; outline: none; transition: border .15s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: var(--bg2); }
+
+  /* BUTTONS */
+  .btn {
+    display: block; width: 100%; padding: 13px; border-radius: var(--radius);
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    cursor: pointer; border: none; transition: opacity .15s;
+    text-align: center;
+  }
+  .btn:active { opacity: 0.8; transform: scale(0.99); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; display: inline-flex; align-items: center; gap: 5px; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    font-family: var(--mono);
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  .badge-teal { background: var(--teal-bg); color: var(--teal); }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; padding: 8px; color: var(--text3); font-size: 11px; font-weight: 500; border-bottom: 1px solid var(--border); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; }
+  .data-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  /* CHECKLIST */
+  .check-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-box {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border2); background: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: all .15s;
+  }
+  .check-box.checked { background: var(--blue); border-color: var(--blue); }
+  .check-label { font-size: 13px; flex: 1; }
+  .check-freq { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+  /* METRIC GRID */
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .metric-card { background: var(--bg3); border-radius: var(--radius); padding: 14px; }
+  .metric-value { font-size: 26px; font-weight: 600; font-family: var(--mono); }
+  .metric-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ALERT */
+  .alert { padding: 10px 12px; border-radius: var(--radius); font-size: 13px; margin-bottom: 8px; display: flex; gap: 8px; align-items: flex-start; }
+  .alert-red { background: var(--red-bg); border: 1px solid #7f1d1d; color: #fca5a5; }
+  .alert-amber { background: var(--amber-bg); border: 1px solid #78350f; color: #fcd34d; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; }
+  .tab-btn {
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: none; color: var(--text3); font-size: 12px; cursor: pointer;
+    font-family: var(--font); white-space: nowrap; transition: all .15s;
+  }
+  .tab-btn.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
+    padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 999;
+    opacity: 0; transition: all .3s; pointer-events: none; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* LOADER */
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border2); border-top-color: var(--blue); border-radius: 50%; animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 40px 20px; color: var(--text3); }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-text { font-size: 14px; }
+
+  /* MODAL CONFIG */
+  #config-modal {
+    position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.7);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .modal-sheet {
+    background: var(--bg2); border-radius: 20px 20px 0 0;
+    padding: 20px 20px 40px; width: 100%; max-width: 600px;
+    border-top: 1px solid var(--border);
+  }
+  .modal-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 20px; }
+</style>
+</head>
+<body>
+
+<div id="app-header">
+  <h1>⚙️ Videojet 1580</h1>
+  <span id="sync-status-text">sin configurar</span>
+  <button class="sync-btn" onclick="showConfig()">
+    <span class="sync-dot" id="sync-dot"></span> Sincronizar
+  </button>
+</div>
+
+<div id="main"></div>
+
+<nav id="bottom-nav">
+  <button class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+    <span class="nav-icon">📊</span><span>Inicio</span>
+  </button>
+  <button class="nav-item" onclick="navigate('correctivo')" id="nav-correctivo">
+    <span class="nav-icon">🔧</span><span>Correctivo</span>
+  </button>
+  <button class="nav-item" onclick="navigate('checklist')" id="nav-checklist">
+    <span class="nav-icon">✅</span><span>Checklist</span>
+  </button>
+  <button class="nav-item" onclick="navigate('impresoras')" id="nav-impresoras">
+    <span class="nav-icon">🖨️</span><span>Equipos</span>
+  </button>
+  <button class="nav-item" onclick="navigate('fallas')" id="nav-fallas">
+    <span class="nav-icon">📋</span><span>Fallas</span>
+  </button>
+  <button class="nav-item" onclick="navigate('stock')" id="nav-stock">
+    <span class="nav-icon">📦</span><span>Stock</span>
+  </button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- MODAL CONFIG -->
+<div id="config-modal" style="display:none" onclick="if(event.target===this)hideConfig()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="card-title" style="margin-bottom:16px;font-size:16px">Configurar conexión</div>
+    <div class="form-group">
+      <label>URL del backend (API)</label>
+      <input type="url" id="cfg-api-url" placeholder="https://tu-api.vercel.app" value=""/>
+    </div>
+    <div class="form-group">
+      <label>Nombre del técnico</label>
+      <input type="text" id="cfg-tecnico" placeholder="Ej: F. Hancco"/>
+    </div>
+    <div class="form-group">
+      <label>Planta</label>
+      <select id="cfg-planta">
+        <option>Mecha de Seguridad</option>
+        <option>Área 1</option>
+        <option>FAMECORTE</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveConfig()">Guardar configuración</button>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="hideConfig()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ─── ESTADO GLOBAL ───────────────────────────────────────────────────────────
+const APP = {
+  page: 'dashboard',
+  config: JSON.parse(localStorage.getItem('vj_config') || '{}'),
+  data: JSON.parse(localStorage.getItem('vj_data') || JSON.stringify({
+    correctivos: [], checklist: {}, impresoras: [], fallas: [], stock: []
+  })),
+  offline_queue: JSON.parse(localStorage.getItem('vj_queue') || '[]'),
+};
+
+const EQUIPOS = [
+  {id:1, serie:'21092027C54ZH', linea:'Línea 1'},
+  {id:2, serie:'21006041C54ZH', linea:'Línea 2'},
+  {id:3, serie:'19350006C54ZH', linea:'Línea 3'},
+  {id:4, serie:'21092021C54ZH', linea:'Línea 4'},
+  {id:5, serie:'19350010C54ZH', linea:'Línea 5'},
+  {id:6, serie:'21006041C54ZH', linea:'Línea 6'},
+  {id:7, serie:'19350013C54ZH', linea:'Línea 9'},
+  {id:8, serie:'19350013C25ZH', linea:'Línea 10'},
+  {id:9, serie:'19350011C54ZH', linea:'FAMECORTE E20'},
+  {id:10,serie:'21092022C54ZH', linea:'ROLEX 1'},
+  {id:11,serie:'21092023C54ZH', linea:'ROLEX 2'},
+  {id:12,serie:'24271035C65ZH', linea:'BACKUP (1580+)'},
+  {id:13,serie:'21092025C54ZH', linea:'BACKUP'},
+  {id:14,serie:'19350009C54ZH', linea:'BACKUP'},
+  {id:15,serie:'19350012C54ZH', linea:'BACKUP'},
+  {id:16,serie:'19350007C54ZH', linea:'BACKUP'},
+];
+
+const REPUESTOS = [
+  {cod:'45034', desc:'Boquilla', min:2, max:6},
+  {cod:'45035', desc:'Display touch', min:1, max:3},
+  {cod:'45214', desc:'Filtro de aire IP65', min:2, max:8},
+  {cod:'45213', desc:'Módulo de Servicio 1', min:2, max:4},
+  {cod:'—', desc:'Fuente de EHT', min:1, max:2},
+  {cod:'45025', desc:'Tarjeta ICM', min:1, max:2},
+  {cod:'—', desc:'Bomba de tinta', min:1, max:2},
+  {cod:'—', desc:'Viscosímetro', min:1, max:2},
+  {cod:'45373', desc:'Micro SD', min:1, max:2},
+];
+
+const TAREAS_PREV = [
+  {id:'t1', tarea:'Revisión de pistola de aire', freq:'Diario'},
+  {id:'t2', tarea:'Provisión alcohol isopropílico', freq:'Diario'},
+  {id:'t3', tarea:'Limpieza de Boquilla', freq:'Diario'},
+  {id:'t4', tarea:'No operar solvente < 0%', freq:'Diario'},
+  {id:'t5', tarea:'Validar vencimiento de tinta', freq:'Semanal'},
+  {id:'t6', tarea:'Validar vencimiento de solvente', freq:'Semanal'},
+];
+
+const TAREAS_CORR = [
+  'Reemplazo de Boquilla','Reemplazo de Display touch','Reemplazo de Filtro de aire IP65',
+  'Reemplazo de Módulo de Servicio 1','Reemplazo de Fuente de EHT',
+  'Reemplazo de Encoder','Reemplazo de Tarjeta ICM','Reemplazo de Bomba de tinta','Reemplazo de Viscosímetro',
+];
+
+function hoy() { return new Date().toLocaleDateString('es-PE'); }
+function horaActual() { return new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}); }
+function tecnico() { return APP.config.tecnico || 'Sin nombre'; }
+
+// ─── NAVEGACIÓN ──────────────────────────────────────────────────────────────
+function navigate(page) {
+  APP.page = page;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-'+page)?.classList.add('active');
+  render();
+}
+
+// ─── RENDER PRINCIPAL ─────────────────────────────────────────────────────────
+function render() {
+  const m = document.getElementById('main');
+  const pages = { dashboard, correctivo, checklist, impresoras, fallas, stock };
+  m.innerHTML = pages[APP.page]?.() || '';
+}
+
+// ─── PÁGINA: DASHBOARD ───────────────────────────────────────────────────────
+function dashboard() {
+  const pendCorr = APP.data.correctivos.filter(c=>c.estado==='Pendiente').length;
+  const fallaHoy = APP.data.fallas.filter(f=>f.fecha===hoy()).length;
+  const stockBajo = REPUESTOS.filter(r => {
+    const s = APP.data.stock.find(x=>x.cod===r.cod);
+    return !s || s.actual === 0;
+  }).length;
+  const alertas = APP.data.impresoras.filter(i=>i.estado!=='Operativo').length;
+
+  return `
+  <div class="section-label">Resumen del día — ${hoy()}</div>
+  <div class="metric-grid">
+    <div class="metric-card" onclick="navigate('correctivo')" style="cursor:pointer">
+      <div class="metric-value" style="color:var(--amber)">${pendCorr}</div>
+      <div class="metric-label">Correctivos pendientes</div>
+    </div>
+    <div class="metric-card" onclick="navigate('fallas')" style="cursor:pointer">
+      <div class="metric-value" style="color:var(--red)">${fallaHoy}</div>
+      <div class="metric-label">Fallas hoy</div>
+    </div>
+    <div class="metric-card" onclick="navigate('stock')" style="cursor:pointer">
+      <div class="metric-value" style="color:${stockBajo>0?'var(--red)':'var(--green)'}">${stockBajo}</div>
+      <div class="metric-label">Repuestos sin stock</div>
+    </div>
+    <div class="metric-card" onclick="navigate('impresoras')" style="cursor:pointer">
+      <div class="metric-value" style="color:${alertas>0?'var(--amber)':'var(--green)'}">${EQUIPOS.length - alertas}</div>
+      <div class="metric-label">Equipos operativos</div>
+    </div>
+  </div>
+
+  ${APP.offline_queue.length > 0 ? `
+  <div class="alert alert-amber">
+    <span>⏳</span>
+    <span>${APP.offline_queue.length} registro(s) pendiente(s) de sincronización</span>
+  </div>` : ''}
+
+  <div class="section-label">Accesos rápidos</div>
+  <div class="card" onclick="navigate('checklist')" style="cursor:pointer;display:flex;align-items:center;gap:12px">
+    <span style="font-size:24px">✅</span>
+    <div><div class="card-title">Checklist preventivo</div><div class="card-subtitle">Registrar turno de hoy</div></div>
+    <span style="margin-left:auto;color:var(--text3)">›</span>
+  </div>
+  <div class="card" onclick="navigate('fallas')" style="cursor:pointer;display:flex;align-items:center;gap:12px">
+    <span style="font-size:24px">📋</span>
+    <div><div class="card-title">Reportar falla</div><div class="card-subtitle">Registrar parada de equipo</div></div>
+    <span style="margin-left:auto;color:var(--text3)">›</span>
+  </div>
+  <div class="card" onclick="navigate('impresoras')" style="cursor:pointer;display:flex;align-items:center;gap:12px">
+    <span style="font-size:24px">🖨️</span>
+    <div><div class="card-title">Estado de equipos</div><div class="card-subtitle">Actualizar estado impresoras</div></div>
+    <span style="margin-left:auto;color:var(--text3)">›</span>
+  </div>
+
+  <div class="section-label">Alertas de stock</div>
+  ${REPUESTOS.filter(r=>{const s=APP.data.stock.find(x=>x.cod===r.cod);return !s||s.actual===0;}).slice(0,4).map(r=>`
+  <div class="alert alert-red">
+    <span>⚠️</span><span><b>${r.desc}</b> — Stock en 0. Requiere reposición urgente.</span>
+  </div>`).join('')}
+  `;
+}
+
+// ─── PÁGINA: CORRECTIVO ───────────────────────────────────────────────────────
+function correctivo() {
+  return `
+  <div class="section-label">Nuevo mantenimiento correctivo</div>
+  <div class="card">
+    <div class="form-group">
+      <label>Equipo / Línea</label>
+      <select id="corr-equipo">
+        ${EQUIPOS.map(e=>`<option value="${e.id}">${e.linea} — ${e.serie}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Tarea de mantenimiento</label>
+      <select id="corr-tarea">
+        ${TAREAS_CORR.map(t=>`<option>${t}</option>`).join('')}
+        <option value="otro">Otra tarea...</option>
+      </select>
+    </div>
+    <div class="form-group" id="corr-otro-group" style="display:none">
+      <label>Descripción de la tarea</label>
+      <input type="text" id="corr-otro" placeholder="Describe la tarea"/>
+    </div>
+    <div class="form-group">
+      <label>Prioridad</label>
+      <select id="corr-prioridad">
+        <option>ALTA</option><option>MEDIA</option><option>BAJA</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Costo estimado (S/)</label>
+      <input type="number" id="corr-costo" placeholder="0.00" min="0" step="0.01"/>
+    </div>
+    <div class="form-group">
+      <label>Observaciones</label>
+      <textarea id="corr-obs" placeholder="Detalles adicionales..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Fecha</label>
+      <input type="date" id="corr-fecha" value="${new Date().toISOString().split('T')[0]}"/>
+    </div>
+    <button class="btn btn-primary" onclick="saveCorrectivo()">Registrar correctivo</button>
+  </div>
+
+  <div class="section-label">Registros recientes</div>
+  ${APP.data.correctivos.length === 0 ? `
+  <div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">Sin registros aún</div></div>` :
+  APP.data.correctivos.slice(-5).reverse().map(c=>`
+  <div class="card" style="padding:12px">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+      <div>
+        <div style="font-size:13px;font-weight:500">${c.tarea}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">${c.linea} · ${c.fecha}</div>
+      </div>
+      <span class="badge ${c.prioridad==='ALTA'?'badge-red':c.prioridad==='MEDIA'?'badge-amber':'badge-blue'}">${c.prioridad}</span>
+    </div>
+    ${c.obs ? `<div style="font-size:12px;color:var(--text2);margin-top:8px">${c.obs}</div>` : ''}
+  </div>`).join('')}
+
+  <script>
+  document.getElementById('corr-tarea').addEventListener('change', function(){
+    document.getElementById('corr-otro-group').style.display = this.value==='otro'?'block':'none';
+  });
+  <\/script>
+  `;
+}
+
+function saveCorrectivo() {
+  const equipoId = parseInt(document.getElementById('corr-equipo').value);
+  const equipo = EQUIPOS.find(e=>e.id===equipoId);
+  const tareaEl = document.getElementById('corr-tarea');
+  const tarea = tareaEl.value==='otro' ? document.getElementById('corr-otro').value : tareaEl.value;
+  if (!tarea) { showToast('Ingresa la tarea'); return; }
+  const rec = {
+    id: Date.now(), equipo: equipo.serie, linea: equipo.linea, tarea,
+    prioridad: document.getElementById('corr-prioridad').value,
+    costo: parseFloat(document.getElementById('corr-costo').value)||0,
+    obs: document.getElementById('corr-obs').value,
+    fecha: document.getElementById('corr-fecha').value,
+    tecnico: tecnico(), estado: 'Pendiente',
+    _sheet: 'correctivo'
+  };
+  APP.data.correctivos.push(rec);
+  saveLocal();
+  queueSync(rec);
+  showToast('✅ Correctivo registrado');
+  render();
+}
+
+// ─── PÁGINA: CHECKLIST ───────────────────────────────────────────────────────
+function checklist() {
+  const today = hoy();
+  if (!APP.data.checklist[today]) APP.data.checklist[today] = {};
+
+  return `
+  <div class="section-label">Checklist preventivo — ${today}</div>
+  <div class="form-group">
+    <label>Equipo</label>
+    <select id="ck-equipo" onchange="renderChecklist()">
+      ${EQUIPOS.map(e=>`<option value="${e.id}">${e.linea} — ${e.serie}</option>`).join('')}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Turno</label>
+    <select id="ck-turno" onchange="renderChecklist()">
+      <option value="1">Turno 1</option>
+      <option value="2">Turno 2</option>
+      <option value="3">Turno 3</option>
+    </select>
+  </div>
+  <div id="checklist-items"></div>
+  <div id="checklist-summary"></div>
+  <button class="btn btn-success" onclick="saveChecklist()" style="margin-top:12px">Guardar checklist</button>
+  <script>
+  function renderChecklist() {
+    const eId = document.getElementById('ck-equipo').value;
+    const turno = document.getElementById('ck-turno').value;
+    const key = eId+'_'+turno;
+    const checks = APP.data.checklist['${today}'][key] || {};
+    const tareas = ${JSON.stringify(TAREAS_PREV)};
+    const done = Object.values(checks).filter(Boolean).length;
+    document.getElementById('checklist-items').innerHTML = tareas.map(t => \`
+      <div class="check-item">
+        <div class="check-box \${checks[t.id]?'checked':''}" onclick="toggleCheck('\${eId}','\${turno}','\${t.id}',this)">
+          \${checks[t.id]?'<span style="color:#fff;font-size:13px">✓</span>':''}
+        </div>
+        <div class="check-label">\${t.tarea}</div>
+        <span class="check-freq">\${t.freq}</span>
+      </div>\`).join('');
+    document.getElementById('checklist-summary').innerHTML = \`
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--text3)">
+        <div style="flex:1;height:4px;background:var(--border);border-radius:2px">
+          <div style="width:\${Math.round(done/tareas.length*100)}%;height:100%;background:var(--\${done===tareas.length?'green':'blue'});border-radius:2px;transition:width .3s"></div>
+        </div>
+        <span>\${done}/\${tareas.length}</span>
+      </div>\`;
+  }
+  function toggleCheck(eId, turno, tId, el) {
+    const key = eId+'_'+turno;
+    if (!APP.data.checklist['${today}'][key]) APP.data.checklist['${today}'][key]={};
+    APP.data.checklist['${today}'][key][tId] = !APP.data.checklist['${today}'][key][tId];
+    saveLocal();
+    el.classList.toggle('checked');
+    el.innerHTML = APP.data.checklist['${today}'][key][tId] ? '<span style="color:#fff;font-size:13px">✓</span>' : '';
+    renderChecklist();
+  }
+  renderChecklist();
+  <\/script>
+  `;
+}
+
+function saveChecklist() {
+  const eId = document.getElementById('ck-equipo')?.value;
+  const turno = document.getElementById('ck-turno')?.value;
+  if (!eId) return;
+  const equipo = EQUIPOS.find(e=>e.id==eId);
+  const today = hoy();
+  const key = eId+'_'+turno;
+  const checks = APP.data.checklist[today]?.[key] || {};
+  const done = Object.values(checks).filter(Boolean).length;
+  const rec = {
+    id: Date.now(), fecha: today, equipo: equipo.serie, linea: equipo.linea,
+    turno, completado: done, total: TAREAS_PREV.length,
+    porcentaje: Math.round(done/TAREAS_PREV.length*100),
+    tecnico: tecnico(), _sheet: 'checklist'
+  };
+  queueSync(rec);
+  showToast(`✅ Checklist guardado — ${rec.porcentaje}% completado`);
+}
+
+// ─── PÁGINA: IMPRESORAS ───────────────────────────────────────────────────────
+function impresoras() {
+  const estadoActual = (id) => {
+    const r = APP.data.impresoras.find(i=>i.id===id);
+    return r ? r.estado : 'Operativo';
+  };
+  return `
+  <div class="section-label">Estado de impresoras</div>
+  ${EQUIPOS.map(e => {
+    const st = estadoActual(e.id);
+    const badgeClass = st==='Operativo'?'badge-green':st==='En reparación'?'badge-amber':'badge-red';
+    return `
+    <div class="card" style="padding:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">🖨️</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500">${e.linea}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">${e.serie}</div>
+        </div>
+        <span class="badge ${badgeClass}">${st}</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        ${['Operativo','En reparación','Inoperativo'].map(s=>`
+        <button class="btn btn-sm ${st===s?'btn-primary':'btn-secondary'}" 
+          onclick="setEstadoImpresora(${e.id},'${s}','${e.serie}','${e.linea}',this)"
+          style="flex:1;justify-content:center">${s}</button>`).join('')}
+      </div>
+      <div id="diag-${e.id}" style="display:none;margin-top:8px">
+        <textarea placeholder="Diagnóstico / falla detectada..." style="margin-bottom:6px" id="diag-txt-${e.id}"></textarea>
+        <button class="btn btn-amber" style="background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber);font-size:12px;padding:8px" 
+          onclick="confirmarEstado(${e.id},'${e.serie}','${e.linea}')">Confirmar</button>
+      </div>
+    </div>`;
+  }).join('')}
+  `;
+}
+
+function setEstadoImpresora(id, estado, serie, linea, btn) {
+  const card = btn.closest('.card');
+  const diagDiv = card.querySelector(`#diag-${id}`);
+  if (estado !== 'Operativo') {
+    diagDiv.style.display = 'block';
+    diagDiv.dataset.estado = estado;
+  } else {
+    diagDiv.style.display = 'none';
+    guardarEstadoImpresora(id, serie, linea, estado, '');
+  }
+}
+
+function confirmarEstado(id, serie, linea) {
+  const diag = document.getElementById(`diag-txt-${id}`).value;
+  const estado = document.getElementById(`diag-${id}`).dataset.estado;
+  guardarEstadoImpresora(id, serie, linea, estado, diag);
+  document.getElementById(`diag-${id}`).style.display = 'none';
+}
+
+function guardarEstadoImpresora(id, serie, linea, estado, diagnostico) {
+  const idx = APP.data.impresoras.findIndex(i=>i.id===id);
+  const rec = { id, serie, linea, estado, diagnostico, fecha: hoy(), tecnico: tecnico(), _sheet: 'impresoras' };
+  if (idx>=0) APP.data.impresoras[idx] = rec; else APP.data.impresoras.push(rec);
+  saveLocal();
+  queueSync(rec);
+  showToast(`✅ ${linea} → ${estado}`);
+  render();
+}
+
+// ─── PÁGINA: FALLAS ───────────────────────────────────────────────────────────
+function fallas() {
+  return `
+  <div class="section-label">Registrar falla</div>
+  <div class="card">
+    <div class="form-group">
+      <label>Equipo / Línea</label>
+      <select id="f-equipo">
+        ${EQUIPOS.map(e=>`<option value="${e.id}">${e.linea} — ${e.serie}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Turno</label>
+      <select id="f-turno"><option>1</option><option>2</option><option>3</option></select>
+    </div>
+    <div class="form-group">
+      <label>Tiempo de parada (minutos)</label>
+      <input type="number" id="f-tiempo" placeholder="0" min="0"/>
+    </div>
+    <div class="form-group">
+      <label>Producción perdida (metros)</label>
+      <input type="number" id="f-prod" placeholder="0" min="0"/>
+    </div>
+    <div class="form-group">
+      <label>Descripción de la falla</label>
+      <textarea id="f-desc" placeholder="¿Qué ocurrió?..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Acción tomada</label>
+      <textarea id="f-accion" placeholder="¿Qué se hizo?..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Causa raíz (Root Cause)</label>
+      <select id="f-cause">
+        <option value="">— Seleccionar —</option>
+        <option>Falta de mantenimiento</option>
+        <option>Repuesto defectuoso</option>
+        <option>Error de operación</option>
+        <option>Desgaste natural</option>
+        <option>Falla eléctrica</option>
+        <option>Contaminación / suciedad</option>
+        <option>Sin identificar</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Costo estimado (S/)</label>
+      <input type="number" id="f-costo" placeholder="0" min="0"/>
+    </div>
+    <button class="btn btn-danger" onclick="saveFalla()">Registrar falla</button>
+  </div>
+
+  <div class="section-label">Historial de fallas</div>
+  ${APP.data.fallas.length===0 ? `
+  <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Sin fallas registradas</div></div>` :
+  APP.data.fallas.slice(-8).reverse().map(f=>`
+  <div class="card" style="padding:12px">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px">
+      <span style="font-size:13px;font-weight:500">${f.linea}</span>
+      <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">${f.fecha}</span>
+    </div>
+    <div style="font-size:13px;color:var(--text2)">${f.desc||'—'}</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <span class="badge badge-red">⏱ ${f.tiempo} min</span>
+      <span class="badge badge-amber">📉 ${f.prod} m</span>
+      ${f.costo>0?`<span class="badge badge-purple">S/ ${f.costo}</span>`:''}
+    </div>
+  </div>`).join('')}
+  `;
+}
+
+function saveFalla() {
+  const eId = parseInt(document.getElementById('f-equipo').value);
+  const equipo = EQUIPOS.find(e=>e.id===eId);
+  const desc = document.getElementById('f-desc').value;
+  const tiempo = parseInt(document.getElementById('f-tiempo').value)||0;
+  if (!desc) { showToast('Describe la falla'); return; }
+  const rec = {
+    id: Date.now(), fecha: hoy(), equipo: equipo.serie, linea: equipo.linea,
+    turno: document.getElementById('f-turno').value,
+    tiempo, prod: parseInt(document.getElementById('f-prod').value)||0,
+    desc, accion: document.getElementById('f-accion').value,
+    cause: document.getElementById('f-cause').value,
+    costo: parseFloat(document.getElementById('f-costo').value)||0,
+    tecnico: tecnico(), estado: 'Abierto', _sheet: 'fallas'
+  };
+  APP.data.fallas.push(rec);
+  saveLocal();
+  queueSync(rec);
+  showToast('✅ Falla registrada');
+  render();
+}
+
+// ─── PÁGINA: STOCK ────────────────────────────────────────────────────────────
+function stock() {
+  return `
+  <div class="section-label">Actualizar stock de repuestos</div>
+  ${REPUESTOS.map((r,i) => {
+    const s = APP.data.stock.find(x=>x.cod===r.cod) || {actual:0, precio:0};
+    const pct = Math.min(s.actual / r.max, 1);
+    const color = s.actual===0 ? 'var(--red)' : s.actual<=r.min ? 'var(--amber)' : 'var(--green)';
+    const badgeClass = s.actual===0 ? 'badge-red' : s.actual<=r.min ? 'badge-amber' : 'badge-green';
+    const badgeText = s.actual===0 ? '⚠ Reponer' : s.actual<=r.min ? '↓ Mínimo' : '✓ OK';
+    return `
+    <div class="card" style="padding:12px">
+      <div style="display:flex;align-items:start;gap:10px">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500">${r.desc}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:1px">Cód: ${r.cod} · Mín:${r.min} Máx:${r.max}</div>
+        </div>
+        <span class="badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+        <button class="btn btn-sm btn-secondary" onclick="adjustStock('${r.cod}',-1,${r.min},${r.max})" style="width:36px;justify-content:center;font-size:18px;padding:5px">−</button>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:4px">
+            <span>Stock actual</span><span style="font-family:var(--mono);color:${color};font-weight:500">${s.actual} ud.</span>
+          </div>
+          <div style="height:5px;background:var(--border);border-radius:3px">
+            <div style="width:${Math.round(pct*100)}%;height:100%;background:${color};border-radius:3px;transition:width .3s"></div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="adjustStock('${r.cod}',1,${r.min},${r.max})" style="width:36px;justify-content:center;font-size:18px;padding:5px">+</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1">
+          <label style="font-size:11px">Precio unit. (S/)</label>
+          <input type="number" value="${s.precio||0}" min="0" step="0.01" onchange="updatePrecio('${r.cod}',this.value)" style="padding:6px 8px;font-size:12px"/>
+        </div>
+        <div style="flex:1">
+          <label style="font-size:11px">Valor total</label>
+          <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:6px 8px;font-size:12px;font-family:var(--mono)">S/ ${((s.actual||0)*(s.precio||0)).toFixed(2)}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}
+  <button class="btn btn-primary" onclick="saveStock()">Guardar stock</button>
+  `;
+}
+
+function adjustStock(cod, delta, min, max) {
+  let s = APP.data.stock.find(x=>x.cod===cod);
+  if (!s) { s = {cod, actual:0, precio:0}; APP.data.stock.push(s); }
+  s.actual = Math.max(0, Math.min(max, (s.actual||0) + delta));
+  saveLocal();
+  render();
+}
+
+function updatePrecio(cod, val) {
+  let s = APP.data.stock.find(x=>x.cod===cod);
+  if (!s) { s = {cod, actual:0, precio:0}; APP.data.stock.push(s); }
+  s.precio = parseFloat(val)||0;
+  saveLocal();
+}
+
+function saveStock() {
+  const rec = { id: Date.now(), fecha: hoy(), tecnico: tecnico(), items: APP.data.stock, _sheet: 'stock' };
+  queueSync(rec);
+  showToast('✅ Stock actualizado y en cola de sincronización');
+}
+
+// ─── SINCRONIZACIÓN ───────────────────────────────────────────────────────────
+function queueSync(record) {
+  APP.offline_queue.push(record);
+  localStorage.setItem('vj_queue', JSON.stringify(APP.offline_queue));
+  updateSyncStatus();
+  if (APP.config.apiUrl && navigator.onLine) trySync();
+}
+
+async function trySync() {
+  if (!APP.config.apiUrl || APP.offline_queue.length===0) return;
+  const dot = document.getElementById('sync-dot');
+  const statusText = document.getElementById('sync-status-text');
+  dot.style.background = 'var(--blue)';
+  statusText.textContent = 'sincronizando...';
+  try {
+    for (let i = APP.offline_queue.length - 1; i >= 0; i--) {
+      const rec = APP.offline_queue[i];
+      const res = await fetch(APP.config.apiUrl + '/sync', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(rec)
+      });
+      if (res.ok) APP.offline_queue.splice(i,1);
+    }
+    localStorage.setItem('vj_queue', JSON.stringify(APP.offline_queue));
+    dot.style.background = 'var(--green)';
+    statusText.textContent = 'sincronizado';
+    if (APP.offline_queue.length > 0) showToast(`⚠️ ${APP.offline_queue.length} registros pendientes`);
+    else showToast('✅ Todo sincronizado con OneDrive');
+  } catch(e) {
+    dot.style.background = 'var(--red)';
+    statusText.textContent = 'sin conexión';
+    showToast('📵 Sin conexión — datos guardados localmente');
+  }
+}
+
+function updateSyncStatus() {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-status-text');
+  if (APP.offline_queue.length > 0) {
+    dot.className = 'sync-dot';
+    dot.style.background = 'var(--amber)';
+    txt.textContent = `${APP.offline_queue.length} pendiente(s)`;
+  } else {
+    dot.className = 'sync-dot ok';
+    dot.style.removeProperty('background');
+    txt.textContent = APP.config.apiUrl ? 'al día' : 'sin configurar';
+  }
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+function showConfig() {
+  document.getElementById('config-modal').style.display = 'flex';
+  document.getElementById('cfg-api-url').value = APP.config.apiUrl || '';
+  document.getElementById('cfg-tecnico').value = APP.config.tecnico || '';
+}
+function hideConfig() { document.getElementById('config-modal').style.display = 'none'; }
+function saveConfig() {
+  APP.config.apiUrl = document.getElementById('cfg-api-url').value.trim();
+  APP.config.tecnico = document.getElementById('cfg-tecnico').value.trim();
+  APP.config.planta = document.getElementById('cfg-planta').value;
+  localStorage.setItem('vj_config', JSON.stringify(APP.config));
+  hideConfig();
+  updateSyncStatus();
+  showToast('✅ Configuración guardada');
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function saveLocal() { localStorage.setItem('vj_data', JSON.stringify(APP.data)); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('online', () => { trySync(); updateSyncStatus(); });
+window.addEventListener('offline', () => updateSyncStatus());
+updateSyncStatus();
+render();
+</script>
+</body>
+</html>
